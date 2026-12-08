@@ -1,7 +1,7 @@
 # Памятка: локальный стенд и git bundle
 
 Для агента полный контекст проекта — skill `rfr` (`.claude/skills/rfr/SKILL.md`).
-Ниже — краткая шпаргалка для человека (Windows / PowerShell).
+Ниже — краткая шпаргалка для человека (Windows, Git Bash).
 
 ## Запуск стенда
 
@@ -22,28 +22,41 @@ cd rfr-gql-client && npm ci && npm run dev   # :3001
 ports are not available: ... bind: Only one usage of each socket address ... 3306
 ```
 
-на хосте уже слушает локальный MySQL (`mysqld.exe`). Освободите порт в **PowerShell** (не Git Bash — там `/FI` ломается).
+на хосте уже слушает локальный MySQL (`mysqld.exe`, часто служба `MySQL80`). Команды ниже — из **Git Bash**.
 
-```powershell с правами админа
-# из корня репо (пример пути)
-cd C:\Users\user\Projects\qa_guru_2026_advanced\rfr
+Git Bash превращает аргумент `/FI` в путь `C:/Program Files/Git/FI`. У флага Windows-программы слэш удваивают: `//FI`. `cmd //c "net stop MySQL80"` из обычного терминала заканчивается так: `Системная ошибка 5. Отказано в доступе.` Остановка идёт через запрос UAC.
 
-# кто держит 3306
-netstat -ano | findstr :3306
-tasklist /FI "PID eq <PID_из_netstat>"
+```bash
+# PID в последней колонке
+netstat -ano | grep 3306
 
-# остановить службу MySQL (часто MySQL80)
-Get-Service *mysql*
-net stop MySQL80
-# или: Stop-Service MySQL80
+# ожидается mysqld.exe, сессия Services
+tasklist //FI "PID eq <PID>"
 
-# порт свободен?
-netstat -ano | findstr :3306
+# имя службы. Подписи sc на русском в Git Bash отображаются квадратами,
+# латинское имя (SERVICE_NAME) читается: чаще всего MySQL80
+cmd //c "sc query state= all" | grep -i mysql
+
+# подтвердите запрос UAC. Имя службы подставьте из вывода выше
+powershell.exe -Command "Start-Process net -ArgumentList 'stop','MySQL80' -Verb RunAs -Wait"
+
+# пустой вывод — порт свободен
+netstat -ano | grep 3306
 
 docker compose up -d
 ```
 
-Если `net stop` не находит службу — возьмите имя из `Get-Service *mysql*` и остановите его, либо `Stop-Process -Id <PID> -Force`.
+Вернуть локальный MySQL:
+
+```bash
+powershell.exe -Command "Start-Process net -ArgumentList 'start','MySQL80' -Verb RunAs -Wait"
+```
+
+Если службы нет, а `tasklist` всё ещё показывает `mysqld.exe`, завершите процесс с тем же запросом UAC:
+
+```bash
+powershell.exe -Command "Start-Process powershell -ArgumentList '-Command','Stop-Process -Id <PID> -Force' -Verb RunAs -Wait"
+```
 
 ## Остановка
 
