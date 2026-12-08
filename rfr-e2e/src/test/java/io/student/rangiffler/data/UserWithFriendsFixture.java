@@ -29,8 +29,8 @@ public final class UserWithFriendsFixture implements UserFixture {
     List<Friendship> links = new ArrayList<>();
     for (int i = 0; i < friendsCount; i++) {
       UserFixture friend = new SingleUserFixture(TestUser.unique());
-      friend.create();
       friends.add(friend);
+      friend.create();
       links.add(new Friendship(me, new ApiProfile(friend.user().username()), FriendshipStatus.ACCEPTED));
     }
     new Friendships(me, List.copyOf(links)).create();

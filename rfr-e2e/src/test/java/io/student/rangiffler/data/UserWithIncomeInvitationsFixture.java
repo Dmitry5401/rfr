@@ -29,8 +29,8 @@ public final class UserWithIncomeInvitationsFixture implements UserFixture {
     List<Friendship> links = new ArrayList<>();
     for (int i = 0; i < invitationsCount; i++) {
       UserFixture requester = new SingleUserFixture(TestUser.unique());
-      requester.create();
       requesters.add(requester);
+      requester.create();
       links.add(new Friendship(
           new ApiProfile(requester.user().username()),
           me,

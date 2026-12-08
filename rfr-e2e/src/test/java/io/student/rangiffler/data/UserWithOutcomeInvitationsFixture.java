@@ -27,8 +27,8 @@ public final class UserWithOutcomeInvitationsFixture implements UserFixture {
     ApiProfile me = new ApiProfile(user().username());
     for (int i = 0; i < invitationsCount; i++) {
       UserFixture invitee = new SingleUserFixture(TestUser.unique());
-      invitee.create();
       invitees.add(invitee);
+      invitee.create();
       new Friendship(me, new ApiProfile(invitee.user().username()), FriendshipStatus.PENDING).create();
     }
   }
