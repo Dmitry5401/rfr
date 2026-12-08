@@ -12,7 +12,9 @@ public final class BrowserOptions implements OptionsFactory {
         .setBrowserName(TestConfig.browser())
         .setHeadless(TestConfig.headless())
         .setContextOptions(contextOptions())
-        .setTestIdAttribute(TestConfig.testIdAttribute());
+        .setTestIdAttribute(TestConfig.testIdAttribute())
+    //    .setTrace(Options.Trace.ON)
+        ;
   }
 
   private Browser.NewContextOptions contextOptions() {

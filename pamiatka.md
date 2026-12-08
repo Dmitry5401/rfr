@@ -31,6 +31,10 @@ cd C:\Users\user\Projects\qa_guru_2026_advanced\rfr
 # кто держит 3306
 netstat -ano | findstr :3306
 tasklist /FI "PID eq <PID_из_netstat>"
+    ****************************************   
+    tasklist /FI "PID eq 6096"
+Stop-Process -Id 6096 -Force
+****************************************
 
 # остановить службу MySQL (часто MySQL80)
 Get-Service *mysql*
