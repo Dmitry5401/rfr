@@ -25,11 +25,8 @@ import org.junit.jupiter.api.extension.ExtensionContext;
  * autoclose ({@code junit.jupiter.extensions.store.close.autocloseable.enabled=true}) does not
  * double-close the fixture-owned context.
  *
- * <p>Sources are off: with {@code setSources(true)} every Playwright API call also pushes a Java
- * stack into the driver ({@code Connection} tracingCount). Under
- * {@code parallel.mode.default=concurrent} that IPC load commonly kills the Windows driver pipe
- * ({@code DriverException} / {@code Failed to read message from driver}). Screenshots + snapshots
- * remain. Disable entirely with {@code -Drfr.browserTrace=false}.
+ * <p>Tracing records screenshots, snapshots and sources. Disable entirely with
+ * {@code -Drfr.browserTrace=false}.
  */
 public final class BrowserTraceExtension implements BeforeEachCallback, AfterEachCallback {
   private static final ExtensionContext.Namespace NAMESPACE =
@@ -52,7 +49,7 @@ public final class BrowserTraceExtension implements BeforeEachCallback, AfterEac
       browser.tracing().start(new Tracing.StartOptions()
           .setScreenshots(true)
           .setSnapshots(true)
-          .setSources(false));
+          .setSources(true));
       context.getStore(NAMESPACE).put(STARTED, Boolean.TRUE);
     } catch (PlaywrightException ignored) {
       // Driver already dead (pipe closed) — leave STARTED unset so afterEach is a no-op.
